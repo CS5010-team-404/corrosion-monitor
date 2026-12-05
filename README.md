@@ -420,8 +420,6 @@ To address in QA. Open items with owners are in [docs/GAPS.md](docs/GAPS.md).
   still verify. **Audit checkpoints** live in the same database the application writes.
 - **Duplicates to resolve:** the team `forecast` table versus `sensor_forecasts`, and the original `simulator/`
   module versus `platform/ecp-simulator`.
-- **No NIST control mapping document yet.** The design follows selected NIST SP 800-53 controls, but the mapping
-  is still to be written.
 
 ## Team Contributions (Phase 3)
 
@@ -500,6 +498,7 @@ deployment. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 | [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) | Where each proposal requirement is met               |
 | [docs/1-api-contract.md](docs/1-api-contract.md)                       | API contract (v1)                                    |
 | [docs/SENSOR_HEALTH.md](docs/SENSOR_HEALTH.md)                         | Sensor health rules                                  |
+| [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md)                           | NIST SP 800-53 controls mapped to the code           |
 | [docs/ML_FORECAST.md](docs/ML_FORECAST.md)                             | Condensation forecaster                              |
 | [docs/ml-training-report.md](docs/ml-training-report.md)               | Forecaster training report                           |
 | [docs/4-simulator-design.md](docs/4-simulator-design.md)               | Sensor simulator design                              |
@@ -512,7 +511,8 @@ deployment. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Notes
 
-- The design follows selected NIST SP 800-53 controls and the NIST CPS Framework. It is not certified or compliant,
-  and the control mapping document hasn't been written yet.
+- The design is aligned with selected NIST SP 800-53 controls and the NIST CPS Framework. It is not certified or
+  compliant. [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md) maps each control we could check to the code, with its
+  status (Implemented, Partial or Planned) and gaps.
 - Data from the simulator is labeled as simulated wherever it appears (including the PDF report).
 - Never commit passwords, sensor keys, tokens or `.env` files.
