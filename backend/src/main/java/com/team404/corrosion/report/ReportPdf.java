@@ -73,7 +73,7 @@ public final class ReportPdf {
 
             heading(doc, "Time in each risk level");
             if (r.equipment().isEmpty()) {
-                doc.add(new Paragraph("Not available yet: risk figures come from analytics.", BODY));
+                doc.add(new Paragraph("No risk assessments in this period.", BODY));
             } else {
                 PdfPTable risk = table(new float[] {3, 3, 1, 1, 1}, "Equipment", "Location", "Normal %", "Warning %",
                         "Critical %");

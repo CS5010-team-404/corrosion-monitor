@@ -68,7 +68,7 @@ class ReportFilesTest {
                 .contains("Period,From,start of records\r\n")
                 .contains("Period,Location,All locations\r\n")
                 .contains("Alerts,Mean minutes to acknowledge,\r\n")
-                .contains("Risk,Time in each risk level,not available yet\r\n");
+                .contains("Risk,Time in each risk level,no assessments in this period\r\n");
     }
 
     @Test
@@ -92,7 +92,7 @@ class ReportFilesTest {
     @Test
     void pdfSaysWhenRiskFiguresAreNotAvailable() throws Exception {
         String text = text(ReportPdf.write(summary(List.of()), Instant.EPOCH));
-        assertThat(text).contains("Not available yet");
+        assertThat(text).contains("No risk assessments in this period");
     }
 
     private static String text(byte[] pdf) throws Exception {

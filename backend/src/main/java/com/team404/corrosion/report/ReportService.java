@@ -1,5 +1,7 @@
 package com.team404.corrosion.report;
 
+import com.team404.corrosion.analytics.AnalyticsService;
+import com.team404.corrosion.analytics.EquipmentRiskSummary;
 import com.team404.corrosion.report.ReportSummary.EquipmentRisk;
 import java.time.Instant;
 import java.util.List;
@@ -11,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReportService {
 
     private final ReportRepository repository;
+    private final AnalyticsService analytics;
 
-    public ReportService(ReportRepository repository) {
+    public ReportService(ReportRepository repository, AnalyticsService analytics) {
         this.repository = repository;
+        this.analytics = analytics;
     }
 
     /** One read-only transaction, so the figures come from the same moment. */
@@ -24,11 +28,15 @@ public class ReportService {
     }
 
     /**
-     * Time in each risk level per equipment item. This is where Aayushee's {@code AnalyticsService.riskSummary(from,
-     * to)} plugs in (filtered to the location) once it is merged; until then the report has no risk figures, and the
-     * CSV and PDF say so.
+     * Time in each risk level per equipment item, from analytics' stored assessments (location by name, null for all).
+     * Items with no assessment in the period are left out; if none has one, the CSV and PDF say so.
      */
     List<EquipmentRisk> riskFigures(Instant from, Instant to, String location) {
-        return List.of();
+        return analytics.riskSummary(from, to, location).stream().map(ReportService::toEquipmentRisk).toList();
+    }
+
+    static EquipmentRisk toEquipmentRisk(EquipmentRiskSummary s) {
+        return new EquipmentRisk(s.equipmentId(), s.equipmentName(), s.locationName(), s.normalPct(), s.warningPct(),
+                s.criticalPct());
     }
 }

@@ -99,6 +99,7 @@ class ReportIntegrationTest {
 
     @BeforeEach
     void reset() {
+        jdbc.update("DELETE FROM risk_assessments");
         jdbc.update("DELETE FROM corrective_action");
         jdbc.update("DELETE FROM alert");
         jdbc.update("DELETE FROM alert_signals");
@@ -120,6 +121,10 @@ class ReportIntegrationTest {
         long rack = ((Number) items.get(0).get("id")).longValue();
         String rackLocation = (String) items.get(0).get("location");
         long other = ((Number) items.get(1).get("id")).longValue();
+
+        // analytics assessed the rack NORMAL at 08:00 and WARNING from 08:03 (counted up to 5 minutes: 3 + 5 minutes)
+        assessment(rack, 0, "NORMAL");
+        assessment(rack, 3, "WARNING");
 
         // 08:00 analytics raises a CRITICAL risk on one item and a WARNING forecast on the other
         signal("CONDENSATION_RISK", "CRITICAL", rack);
@@ -159,14 +164,24 @@ class ReportIntegrationTest {
                 .andExpect(jsonPath("$.correctiveActions").value(2))
                 .andExpect(jsonPath("$.correctiveActionsByType.DEHUMIDIFIER_ON").value(1))
                 .andExpect(jsonPath("$.correctiveActionsByType.RESOLVED").value(1))
-                .andExpect(jsonPath("$.equipment").isArray());
+                .andExpect(jsonPath("$.equipment.length()").value(1))
+                .andExpect(jsonPath("$.equipment[0].equipmentId").value(rack))
+                .andExpect(jsonPath("$.equipment[0].locationName").value(rackLocation))
+                .andExpect(jsonPath("$.equipment[0].normalPct").value(37.5))
+                .andExpect(jsonPath("$.equipment[0].warningPct").value(62.5))
+                .andExpect(jsonPath("$.equipment[0].criticalPct").value(0.0));
 
         // one location: only the critical alert and its actions
         mvc.perform(get("/api/v1/reports/summary" + day).param("location", rackLocation).with(as(MANAGER, "MANAGER")))
                 .andExpect(jsonPath("$.location").value(rackLocation))
                 .andExpect(jsonPath("$.alertsOpened").value(1))
                 .andExpect(jsonPath("$.meanMinutesToResolve").value(20.0))
-                .andExpect(jsonPath("$.correctiveActions").value(2));
+                .andExpect(jsonPath("$.correctiveActions").value(2))
+                .andExpect(jsonPath("$.equipment.length()").value(1));
+        // another location has no assessments
+        String otherLocation = (String) items.get(1).get("location");
+        mvc.perform(get("/api/v1/reports/summary" + day).param("location", otherLocation).with(as(MANAGER, "MANAGER")))
+                .andExpect(jsonPath("$.equipment.length()").value(0));
 
         // a period after everything happened is empty
         mvc.perform(get("/api/v1/reports/summary?from=2026-11-10T09:00:00Z").with(as(MANAGER, "MANAGER")))
@@ -184,7 +199,8 @@ class ReportIntegrationTest {
                 .andExpect(content().string(containsString("Alerts,Mean minutes to acknowledge,6.0\r\n")))
                 .andExpect(content().string(containsString("Alerts,Mean minutes to resolve,25.0\r\n")))
                 .andExpect(content().string(containsString("Alerts,Escalations,1\r\n")))
-                .andExpect(content().string(containsString("Corrective actions,DEHUMIDIFIER_ON,1\r\n")));
+                .andExpect(content().string(containsString("Corrective actions,DEHUMIDIFIER_ON,1\r\n")))
+                .andExpect(content().string(containsString(": warning %,62.5\r\n")));
         mvc.perform(get("/api/v1/reports/summary.pdf" + day).with(as(MANAGER, "MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF))
@@ -231,6 +247,15 @@ class ReportIntegrationTest {
                                            payload, created_at)
                 VALUES ('ANALYTICS', ?, ?, 'RAISED', ?, ?, NULL, 'Condensation margin is low', '{}', ?)
                 """, type, severity, equipmentId, "ANALYTICS:" + type + ":" + equipmentId, Timestamp.from(CLOCK.now));
+    }
+
+    private void assessment(long equipmentId, long minutesAfterT0, String level) {
+        Timestamp at = Timestamp.from(T0.plus(Duration.ofMinutes(minutesAfterT0)));
+        jdbc.update("""
+                INSERT INTO risk_assessments (equipment_id, assessed_at, measured_at, temperature_c, surface_temp_c,
+                                              margin_c, dew_point_c, rh_pct, risk_index, level)
+                VALUES (?, ?, ?, 22.0, 20.0, 5.0, 15.0, 65.0, 0.5, ?)
+                """, equipmentId, at, at, level);
     }
 
     private long alertId(String dedupKey) {
