@@ -497,7 +497,7 @@ deployment. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 | [docs/GAPS.md](docs/GAPS.md)                                           | What is still missing, with owners                   |
 | [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) | Where each proposal requirement is met               |
 | [docs/1-api-contract.md](docs/1-api-contract.md)                       | API contract (v1)                                    |
-| [docs/SENSOR_HEALTH.md](docs/SENSOR_HEALTH.md)                         | Sensor health rules                                  |
+| [docs/SENSOR_HEALTH.md](docs/SENSOR_HEALTH.md)                         | Sensor health rules and the real-data check          |
 | [docs/NIST_MAPPING.md](docs/NIST_MAPPING.md)                           | NIST SP 800-53 controls mapped to the code           |
 | [docs/ML_FORECAST.md](docs/ML_FORECAST.md)                             | Condensation forecaster                              |
 | [docs/ml-training-report.md](docs/ml-training-report.md)               | Forecaster training report                           |
