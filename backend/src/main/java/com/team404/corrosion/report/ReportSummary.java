@@ -12,7 +12,7 @@ import java.util.Map;
  * @param alertsOpened             alerts opened in the period
  * @param meanMinutesToAcknowledge mean opened → acknowledged, over those alerts that were acknowledged; null if none
  * @param correctiveActions        corrective actions logged in the period
- * @param equipment                time in each risk level per equipment item (analytics); empty until it is wired in
+ * @param equipment                time in each risk level per equipment item assessed in the period (analytics)
  * @param location                 the location filter, null for all locations
  * @param alertsBySeverity         alerts opened in the period by severity (WARNING, CRITICAL; always both keys)
  * @param meanMinutesToResolve     mean opened → resolved, over those alerts that were resolved; null if none

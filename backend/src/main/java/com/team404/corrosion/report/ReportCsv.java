@@ -35,7 +35,7 @@ public final class ReportCsv {
             rows.add(new String[] {"Corrective actions", e.getKey(), Long.toString(e.getValue())});
         }
         if (r.equipment().isEmpty()) {
-            rows.add(new String[] {"Risk", "Time in each risk level", "not available yet"});
+            rows.add(new String[] {"Risk", "Time in each risk level", "no assessments in this period"});
         }
         for (EquipmentRisk e : r.equipment()) {
             String name = e.locationName() == null ? e.equipmentName() : e.equipmentName() + " (" + e.locationName() + ")";
