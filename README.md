@@ -279,9 +279,9 @@ are tracked with owners in [docs/GAPS.md](docs/GAPS.md).
 | **FR5:** Roles with enforced access levels | Complete | Backend `web/SecurityConfig`, `auth/` (`AuthService`, `TokenService`, `LoginAudit`); platform `config/SecurityConfig`; role checks in `AuditController`, `ProfileController`; `frontend/src/layout/Shell.tsx` |
 | **FR6:** Accurate audit log | Complete | `audit/` (`AuditChainWorker`, `HashChain`, `ChainVerifier`, `AuditService`, `AuditScheduler`, `AuditStore`, `AuditController`); V4; `frontend/src/pages/Audit.tsx` |
 | **FR7:** Export reports (CSV/PDF) | Complete | `report/` (`ReportController`, `ReportService`, `ReportCalculator`, `ReportRepository`, `ReportCsv`, `ReportPdf`); `frontend/src/pages/Reports.tsx` |
-| **FR8:** Administrators configure equipment profiles and devices | Partial | Platform `DeviceController`, `SimulatorController`; backend `profile/` (`ProfileController`, `ProfileService`, `ProfileValidator`, `ProfileStore`), `auth/admin/` (`UserAdminController`, `UserAdminService`, `UserAdminRules`); V9; `frontend/src/pages/Admin.tsx` |
+| **FR8:** Administrators configure equipment profiles and devices | Complete | Platform `DeviceController`, `SimulatorController`; backend `profile/` (`ProfileController`, `ProfileService`, `ProfileValidator`, `ProfileStore`), `auth/admin/` (`UserAdminController`, `UserAdminService`, `UserAdminRules`); V9; `frontend/src/pages/Admin.tsx` |
 
-Totals: 5 Complete (FR1, FR4–FR7), 3 Partial (FR2, FR3, FR8), 0 Not started.
+Totals: 6 Complete (FR1, FR4–FR8), 2 Partial (FR2, FR3), 0 Not started.
 
 **What works, and what is missing:**
 
@@ -292,7 +292,7 @@ Totals: 5 Complete (FR1, FR4–FR7), 3 Partial (FR2, FR3, FR8), 0 Not started.
 - **FR5 (Complete).** Four roles (Technician, Operator, Manager, Admin) enforced on the server for every `/api/v1` path in both services (device ingestion is checked by its HMAC signature instead). BCrypt, lockout after 5 failures for 15 minutes, JWT shared by both services. Refusals are recorded as `ACCESS_DENIED`. The UI hides what a role can't do, but the server is the protection.
 - **FR6 (Complete).** SHA-256 hash chain built by a single worker from `audit_outbox`; verification against the chain head and checkpoints (managers and admins), nightly checkpoints (admins); a paged audit page showing each entry's `prevHash` and `hash`.
 - **FR7 (Complete).** `GET /api/v1/reports/summary`, `.csv` and `.pdf` (managers and admins) for a period and location: alerts opened (by severity), mean time to acknowledge and resolve, escalations, corrective actions by type. The CSV is RFC 4180 and formula-safe; the PDF (OpenPDF) carries a simulated-data note. The Reports page previews and downloads both. The "time in each risk level per equipment" section reads "not available yet" until analytics provides `riskSummary` (see Known issues).
-- **FR8 (Partial).** **Devices:** register (one-time secret), list, rotate the secret, change the reporting interval; simulator scenarios per sensor. **Equipment profiles:** `GET /api/v1/profiles` (everyone) and `PUT /api/v1/profiles/{id}` (admins), validated with clear 400 messages and audited as `PROFILE_UPDATED`. **Users:** list, unlock and change role, audited (`ACCOUNT_UNLOCKED`, `USER_ROLE_CHANGED`); V9 adds `enabled` and `last_login_at`. **Missing:** Administration › Equipment profiles only lists profiles; the UI has no edit form for the existing `PUT` endpoint.
+- **FR8 (Complete).** **Devices:** register (one-time secret), list, rotate the secret, change the reporting interval; simulator scenarios per sensor. **Equipment profiles:** `GET /api/v1/profiles` (everyone) and `PUT /api/v1/profiles/{id}` (admins), validated with clear 400 messages and audited as `PROFILE_UPDATED`. **Users:** list, unlock and change role, audited (`ACCOUNT_UNLOCKED`, `USER_ROLE_CHANGED`); V9 adds `enabled` and `last_login_at`. Administration › Equipment profiles lists every profile and gives admins an edit form with a confirmation step that shows the server's validation message.
 
 ## Scope and Design Changes Since Phase 1
 
@@ -416,8 +416,6 @@ To address in QA. Open items with owners are in [docs/GAPS.md](docs/GAPS.md).
   - `AnalyticsService.riskSummary` doesn't exist, so the report's time-in-each-risk-level section says "not available yet".
   - `/topic/risk` isn't published; there is no `risk_assessments` table (risk is computed per request).
   - Most profile thresholds and risk budgets in V3/V8 are demo values without a cited source.
-- **Profile editing in the UI:** the `PUT /api/v1/profiles/{id}` API exists, but Administration › Equipment profiles
-  only lists profiles (owner Joshua).
 - **Audit times** are stored as UTC `LocalDateTime`; switching to `Instant` waits until existing entries provably
   still verify. **Audit checkpoints** live in the same database the application writes.
 - **Duplicates to resolve:** the team `forecast` table versus `sensor_forecasts`, and the original `simulator/`
